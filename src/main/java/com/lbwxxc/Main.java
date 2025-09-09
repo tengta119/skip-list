@@ -88,14 +88,19 @@ public class Main<K extends Comparable<K>, V> {
         int randomLevel = generateRandomLevel();
         if (current == null || current.getKey().compareTo(key) != 0) {
             if (randomLevel > skipListLevel) {
-                for (int i = skipListLevel + 1; i < randomLevel; i++) {
+                for (int i = skipListLevel + 1; i < randomLevel + 1; i++) {
                     update.set(i, header);
                 }
                 skipListLevel = randomLevel;
             }
 
             Node<K, V> insertNode = createNode(key, value, randomLevel);
-            for (int i = 0; i <= skipListLevel; i++) {
+            // 必须是 randomLevel
+            // 例如，假设跳表当前的最高层 skipListLevel 是 10。现在要插入一个新节点，并为它生成了一个随机层数 randomLevel 为 3。
+            // 代码中的 for 循环会试图从 i = 0 循环到 i = 10 (skipListLevel)。
+            //当循环进行到 i = 4 时，程序会尝试执行 insertNode.forwards.set(4, ...)。
+            //然而，insertNode 的 forwards 列表是根据 randomLevel = 3 创建的，其合法的最大索引是 3。因此，访问索引 4 会导致程序抛出 java.lang.IndexOutOfBoundsException 异常而崩溃。
+            for (int i = 0; i <= randomLevel; i++) {
                 insertNode.forwards.set(i, update.get(i).forwards.get(i));
                 update.get(i).forwards.set(i, insertNode);
             }
