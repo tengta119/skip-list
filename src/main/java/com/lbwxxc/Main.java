@@ -26,6 +26,7 @@ public class Main<K extends Comparable<K>, V> {
 
     }
 
+    // 随机生成节点的层数
     private static int generateRandomLevel() {
         int level = 1;
         while (new Random().nextInt(2) == 1) {
@@ -40,7 +41,9 @@ public class Main<K extends Comparable<K>, V> {
     public static class Node<K extends Comparable<K>, V> {
         K key;
         V value;
+        // 节点所在的层级，当 level = 2 时，表示当前的节点会出现在跳表中的第 2 层和第 1 层
         int level;
+        // forward.get(i) 指向该节点在第 i 层的下一个节点
         ArrayList<Node<K,V>> forward;
         public Node(K key, V value, int level) {
             this.key = key;
