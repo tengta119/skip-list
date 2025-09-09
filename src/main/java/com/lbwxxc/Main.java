@@ -1,9 +1,12 @@
 package com.lbwxxc;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Random;
-import java.util.Scanner;
 
 
 public class Main<K extends Comparable<K>, V> {
@@ -32,6 +35,8 @@ public class Main<K extends Comparable<K>, V> {
     }
 
 
+    @NoArgsConstructor
+    @Data
     public static class Node<K extends Comparable<K>, V> {
         K key;
         V value;
@@ -44,15 +49,5 @@ public class Main<K extends Comparable<K>, V> {
             forward = new ArrayList<>(Collections.nCopies(level + 1, null));
         }
 
-        public K getKey() {
-            return key;
-        }
-        public V getValue() {
-            return value;
-        }
-
-        public Node() {
-
-        }
     }
 }
