@@ -1,7 +1,5 @@
 package com.lbwxxc;
 
-import jdk.internal.org.jline.utils.WriterOutputStream;
-
 import java.io.*;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -9,7 +7,7 @@ import java.util.Random;
 import java.util.Scanner;
 
 
-public class Main<K extends Comparable<K>, V> {
+public class SkipList<K extends Comparable<K>, V> {
 
     // 跳表的最大高度
     public static final int MAX_LEVEL = 32;
@@ -22,48 +20,12 @@ public class Main<K extends Comparable<K>, V> {
     // 数据持久化保存文件路径
     public static final String STORE_FILE = "./store";
 
-    public Main() {
+    public SkipList() {
         header = new Node<>(null, null, MAX_LEVEL);
         nodeCount = 0;
         skipListLevel = 0;
     }
-
-    public static void main(String[] args ) {
-        Main<Integer, Integer> skiplist = new Main<>();
-        Scanner scanner = new Scanner(System.in);
-        String[] nkm = scanner.nextLine().split(" ");
-        int N = Integer.parseInt(nkm[0]);
-        int K = Integer.parseInt(nkm[1]);
-        int M = Integer.parseInt(nkm[2]);
-
-        for (int i = 0; i < N; i++) {
-            String[] kv = scanner.nextLine().split(" ");
-            int key = Integer.parseInt(kv[0]);
-            int value = Integer.parseInt(kv[1]);
-            if (skiplist.insertNode(key, value)) {
-                System.out.println("Insert Success");
-            } else {
-                System.out.println("Insert Failed");
-            }
-        }
-
-        for (int i = 0; i < K; i++) {
-            int deleteKey = scanner.nextInt();
-            skiplist.deleteNode(deleteKey);
-        }
-
-        for (int i = 0; i < M; i++) {
-            int key = scanner.nextInt();
-            if (skiplist.searchNode(key)) {
-                System.out.println("Search Success");
-            } else {
-                System.out.println("Search Failed");
-            }
-        }
-
-        scanner.close();
-    }
-
+    
     public void dumpFile() {
         // 使用 try-with-resources 语句自动管理 BufferedWriter 资源
         // 确保在操作完成后自动关闭资源，防止资源泄露
