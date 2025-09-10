@@ -28,9 +28,10 @@ public class Main<K extends Comparable<K>, V> {
     public static void main(String[] args ) {
         Main<Integer, Integer> skiplist = new Main<>();
         Scanner scanner = new Scanner(System.in);
-        String[] nm = scanner.nextLine().split(" ");
-        int N = Integer.parseInt(nm[0]);
-        int M = Integer.parseInt(nm[1]);
+        String[] nkm = scanner.nextLine().split(" ");
+        int N = Integer.parseInt(nkm[0]);
+        int K = Integer.parseInt(nkm[1]);
+        int M = Integer.parseInt(nkm[2]);
 
         for (int i = 0; i < N; i++) {
             String[] kv = scanner.nextLine().split(" ");
@@ -43,6 +44,11 @@ public class Main<K extends Comparable<K>, V> {
             }
         }
 
+        for (int i = 0; i < K; i++) {
+            int deleteKey = scanner.nextInt();
+            skiplist.deleteNode(deleteKey);
+        }
+
         for (int i = 0; i < M; i++) {
             int key = scanner.nextInt();
             if (skiplist.searchNode(key)) {
@@ -53,6 +59,37 @@ public class Main<K extends Comparable<K>, V> {
         }
 
         scanner.close();
+    }
+
+    public synchronized boolean deleteNode(K key) {
+        ArrayList<Node<K, V>> delete = new ArrayList<>(Collections.nCopies(MAX_LEVEL + 1, null));
+        Node<K, V> current = header;
+        for (int i = skipListLevel; i >= 0; i--) {
+            // 查找 key 的前驱节点
+            while (current.forwards.get(i) != null && current.forwards.get(i).key.compareTo(key) < 0) {
+                current = current.forwards.get(i);
+            }
+            delete.set(i, current);
+        }
+        current = current.forwards.get(0);
+
+        if (current != null && current.key.compareTo(key) == 0) {
+            for (int i = 0; i < this.skipListLevel; i++) {
+
+                if (delete.get(i).forwards.get(i) != current) break;
+
+                delete.get(i).forwards.set(i, current.forwards.get(i));
+            }
+
+            // 更新跳表的高度
+            while (this.skipListLevel > 0 && this.header.forwards.get(skipListLevel) == null) {
+                skipListLevel--;
+            }
+            nodeCount--;
+            return true;
+        }
+
+        return false;
     }
 
     /**
