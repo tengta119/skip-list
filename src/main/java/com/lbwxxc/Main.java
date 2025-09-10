@@ -1,5 +1,8 @@
 package com.lbwxxc;
 
+import jdk.internal.org.jline.utils.WriterOutputStream;
+
+import java.io.*;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Random;
@@ -59,6 +62,56 @@ public class Main<K extends Comparable<K>, V> {
         }
 
         scanner.close();
+    }
+
+    public void dumpFile() {
+        // 使用 try-with-resources 语句自动管理 BufferedWriter 资源
+        // 确保在操作完成后自动关闭资源，防止资源泄露
+        // BufferedWriter 包装了一个 FileWriter，用于向 STORE_FILE 文件写入数据
+        try (BufferedWriter bufferedWriter = new BufferedWriter(new FileWriter(STORE_FILE))) {
+            // 获取跳表的头节点的下一个节点
+            Node<K, V> node = this.header.forwards.get(0);
+
+            // 遍历跳表中的每个节点直到链表末尾（即 node 为 null）
+            while (node != null) {
+                // 格式化节点数据为 "键:值;" 的形式
+                String data = node.getKey() + ":" + node.getValue() + ";";
+
+                // 将格式化后的数据写入到文件中
+                bufferedWriter.write(data);
+                // 在每条记录后面添加一个新行，确保每个节点的数据占用一行
+                bufferedWriter.newLine();
+
+                // 移动到链表中的下一个节点
+                node = node.forwards.get(0);
+            }
+            // 捕获并处理可能发生的 IOException 异常
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to dump file", e);
+        }
+
+    }
+
+    public void loadFile() {
+        // 使用 try-with-resources 语句自动管理 BufferedReader 资源，
+        // 确保在操作完成后自动关闭资源，防止资源泄露。
+        // BufferedReader 包装了一个 FileReader，用于从 STORE_FILE 文件中读取数据。
+        try (BufferedReader bufferedReader = new BufferedReader(new FileReader(STORE_FILE))) {
+            String data;
+            // 循环读取文件中的每一行，直到文件末尾（readLine() 返回 null）。
+            while ((data = bufferedReader.readLine()) != null) {
+                // 将读取的字符串转换成 Node 对象。
+                Node<K, V> node = getKeyValueFromString(data);
+
+                // 如果从字符串中成功解析出 Node 对象，则将该节点插入到数据结构中。
+                if (node != null) {
+                    insertNode(node.getKey(), node.getValue());
+                }
+            }
+            // 捕获并处理可能发生的所有异常。
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public void displaySkipList() {
@@ -207,6 +260,27 @@ public class Main<K extends Comparable<K>, V> {
             level++;
         }
         return Math.min(MAX_LEVEL, level);
+    }
+
+    private boolean isValidString(String data) {
+        // 检查是否是空字符串
+        if (data == null || data.isEmpty()) {
+            return false;
+        }
+        // 检查是否包含分号
+        if (!data.contains(":")) {
+            return false;
+        }
+        return true;
+    }
+
+    private Node<K, V> getKeyValueFromString(String data) {
+        if (!isValidString(data)) return null;
+        String substring = data.substring(0, data.indexOf(":"));
+        K key = (K) substring;
+        String substring1 = data.substring(data.indexOf(":") + 1, data.length() - 1);
+        V value = (V) substring1;
+        return new Node<K, V>(key, value, 1);
     }
 
 
