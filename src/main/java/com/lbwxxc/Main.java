@@ -62,19 +62,19 @@ public class Main<K extends Comparable<K>, V> {
     }
 
     public void displaySkipList() {
-        Node<K, V> current = header;
-        for (int i = skipListLevel; i >= 0; i--) {
+        // 从最上层开始向下遍历所有层
+        for (int i = this.skipListLevel; i >= 0; i--) {
+            Node<K, V> node = this.header.forwards.get(i);
             System.out.print("Level " + i + ": ");
-            while (current.forwards.get(i) != null) {
-                System.out.print(current.key + ":" +  current.value);
-                if (current.forwards.get(i) != null) {
-                    current = current.forwards.get(i);
-                    System.out.print(";");
-                } else {
-                    System.out.println("\n");
-                }
+            // 遍历当前层的所有节点
+            while (node != null) {
+                // 打印当前节点的键和值，键值对之间用":"分隔
+                System.out.print(node.getKey() + ":" + node.getValue() + ";");
+                // 移动到当前层的下一个节点
+                node = node.forwards.get(i);
             }
-            current = header;
+            // 当前层遍历结束，换行
+            System.out.println();
         }
     }
 
