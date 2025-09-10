@@ -61,6 +61,23 @@ public class Main<K extends Comparable<K>, V> {
         scanner.close();
     }
 
+    public void displaySkipList() {
+        Node<K, V> current = header;
+        for (int i = skipListLevel; i >= 0; i--) {
+            System.out.print("Level " + i + ": ");
+            while (current.forwards.get(i) != null) {
+                System.out.print(current.key + ":" +  current.value);
+                if (current.forwards.get(i) != null) {
+                    current = current.forwards.get(i);
+                    System.out.print(";");
+                } else {
+                    System.out.println("\n");
+                }
+            }
+            current = header;
+        }
+    }
+
     public synchronized boolean deleteNode(K key) {
         ArrayList<Node<K, V>> delete = new ArrayList<>(Collections.nCopies(MAX_LEVEL + 1, null));
         Node<K, V> current = header;
